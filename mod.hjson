@@ -1,0 +1,26 @@
+#the mod name as displayed in-game
+displayName: "Sahed Drones"
+
+#the internal name of your mod
+name: "sahed"
+
+#your name
+author: "pinaplast"
+
+#the fully qualified main class of the mod
+main: "sahed.SahedMod"
+
+#the mod description as seen in the mod dialog
+description: "Adds plastic, batteries, and a kamikaze drone launcher for Serpulo. Fully AI-generated and unfinished: expect rough edges and unbalanced numbers."
+
+#the mod version
+version: "0.1.0"
+
+#the minimum game build required to run this mod
+minGameVersion: 160
+
+#this is a java mod
+java: true
+
+#github repository (owner/name), used by the in-game mod browser
+repo: "Coolvovanchik/sahed-drones"
