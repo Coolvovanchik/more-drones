@@ -36,4 +36,6 @@ Copy `sahedDesktop.jar` into the Mindustry mods folder:
 
 ## Links
 
+- Repository: https://github.com/Coolvovanchik/sahed-drones
+- Releases: https://github.com/Coolvovanchik/sahed-drones/releases
 - Mindustry: https://mindustrygame.github.io/
