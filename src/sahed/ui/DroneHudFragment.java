@@ -2,6 +2,7 @@ package sahed.ui;
 
 import arc.Core;
 import arc.scene.Group;
+import arc.scene.event.Touchable;
 import arc.scene.ui.Label;
 import arc.scene.ui.layout.Table;
 import arc.util.Align;
@@ -24,6 +25,7 @@ public class DroneHudFragment{
 
         parent.fill(t -> {
             t.name = "sahed-drone-hud";
+            t.touchable = Touchable.childrenOnly;
             t.bottom();
             t.visible(ManualSession::isActive);
             t.update(() -> {
@@ -39,6 +41,7 @@ public class DroneHudFragment{
 
         parent.fill(t -> {
             t.name = "sahed-drone-joystick";
+            t.touchable = Touchable.childrenOnly;
             t.bottom().left();
             t.visible(ManualSession::isActive);
             t.add(joystick).size(160f).padLeft(28f).padBottom(36f);
