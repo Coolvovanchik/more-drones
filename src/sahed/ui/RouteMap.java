@@ -20,7 +20,8 @@ import static mindustry.Vars.*;
 
 /**
  * Full-sector minimap used inside the launcher configuration.
- * Tap adds a route point; drag pans, mouse wheel or pinch zooms.
+ * Tap adds a route point; drag pans, pinch or the +/- buttons zoom
+ * (the mouse wheel is left to the camera).
  */
 public class RouteMap extends Element{
     public static final int maxPoints = 8;
@@ -82,12 +83,15 @@ public class RouteMap extends Element{
                 if(!touched[0] || !touched[1]) pinchDist = 0f;
             }
 
-            @Override
-            public boolean scrolled(InputEvent event, float x, float y, float amountX, float amountY){
-                zoomAt(x, y, amountY < 0f ? 1.2f : 1f / 1.2f);
-                return true;
-            }
         });
+    }
+
+    public void zoomIn(){
+        zoomAt(width / 2f, height / 2f, 1.4f);
+    }
+
+    public void zoomOut(){
+        zoomAt(width / 2f, height / 2f, 1f / 1.4f);
     }
 
     private void zoomAt(float localX, float localY, float factor){

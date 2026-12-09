@@ -3,6 +3,7 @@ package sahed.blocks;
 import arc.Core;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.TextureRegion;
+import arc.math.Angles;
 import arc.math.Mathf;
 import arc.math.geom.Vec2;
 import arc.scene.ui.Label;
@@ -51,7 +52,7 @@ public class SahedLauncher extends Block{
         hasItems = true;
         itemCapacity = 1;
         acceptsItems = true;
-        rotate = false;
+        rotate = true;
         destructible = true;
         health = 900;
         category = Category.units;
@@ -69,7 +70,7 @@ public class SahedLauncher extends Block{
         super.load();
         emptyRegion = Core.atlas.find(name);
         loadedRegion = Core.atlas.find(name + "-loaded");
-        payloadRegion = Core.atlas.find("sahed-payload");
+        payloadRegion = Core.atlas.find(SItems.payload.name);
     }
 
     @Override
@@ -111,10 +112,11 @@ public class SahedLauncher extends Block{
 
             if(launchAnim > 0f){
                 float progress = 1f - launchAnim / launchDuration;
+                float dist = progress * size * tilesize / 2f;
                 if(!headless && Mathf.chanceDelta(0.35f)){
                     Fx.rocketSmoke.at(
-                        x + Mathf.range(size * tilesize / 3f),
-                        y + progress * size * tilesize / 2f,
+                        x + Angles.trnsx(rotation * 90f, dist) + Mathf.range(size * tilesize / 3f),
+                        y + Angles.trnsy(rotation * 90f, dist) + Mathf.range(size * tilesize / 3f),
                         Mathf.random(360f)
                     );
                 }
@@ -132,9 +134,19 @@ public class SahedLauncher extends Block{
             if(net.server()) mindustry.core.NetServer.syncBuilding(this);
         }
 
+        /** True when the tile just outside the barrel is solid, like a blocked factory output. */
+        boolean frontBlocked(){
+            if(world == null) return false;
+            float angle = rotation * 90f;
+            float offset = size * tilesize / 2f + tilesize / 2f;
+            var tile = world.tileWorld(x + Angles.trnsx(angle, offset), y + Angles.trnsy(angle, offset));
+            return tile != null && tile.solid();
+        }
+
         void launch(@Nullable Player player, boolean auto){
             if(net.client()) return;
             if(items.get(SItems.payload) <= 0 || cooldown > 0f || launchAnim > 0f) return;
+            if(frontBlocked()) return;
             if(auto && (!confirmed || route.isEmpty())) return;
             if(!auto && player == null) return;
 
@@ -148,9 +160,12 @@ public class SahedLauncher extends Block{
         }
 
         void spawnDrone(){
-            float sx = x, sy = y + size * tilesize / 2f;
+            float angle = rotation * 90f;
+            float offset = size * tilesize / 2f;
+            float sx = x + Angles.trnsx(angle, offset);
+            float sy = y + Angles.trnsy(angle, offset);
 
-            SUnitTypes.drone.spawn(team, sx, sy, 90f, unit -> {
+            SUnitTypes.drone.spawn(team, sx, sy, angle, unit -> {
                 if(pendingAuto){
                     unit.controller(new WaypointAI(pendingRoute));
                 }else if(pendingPlayer != null){
@@ -195,10 +210,15 @@ public class SahedLauncher extends Block{
         @Override
         public void buildConfiguration(Table table){
             Label status = new Label("");
-            table.add(status).colspan(3).padBottom(4f).row();
+            RouteMap map = new RouteMap(this);
+
+            table.table(t -> {
+                t.add(status).growX().left();
+                t.button("-", map::zoomOut).size(42f, 34f).padLeft(4f);
+                t.button("+", map::zoomIn).size(42f, 34f).padLeft(4f);
+            }).colspan(3).padBottom(4f).row();
             table.update(() -> status.setText(statusText()));
 
-            RouteMap map = new RouteMap(this);
             table.add(map).size(300f).colspan(3).pad(4f).row();
 
             table.table(t -> {
@@ -222,6 +242,7 @@ public class SahedLauncher extends Block{
 
         String statusText(){
             if(items.get(SItems.payload) <= 0) return Core.bundle.get("sahed.launcher.status.no-payload");
+            if(frontBlocked()) return Core.bundle.get("sahed.launcher.status.blocked");
             if(launchAnim > 0f || cooldown > 0f) return Core.bundle.get("sahed.launcher.status.cooldown");
             if(!confirmed || route.isEmpty()) return Core.bundle.get("sahed.launcher.status.no-route");
             return Core.bundle.get("sahed.launcher.status.ready-auto");
@@ -229,14 +250,21 @@ public class SahedLauncher extends Block{
 
         @Override
         public void draw(){
+            float angle = rotation * 90f;
             if(launchAnim > 0f){
-                Draw.rect(emptyRegion, x, y);
+                Draw.rect(emptyRegion, x, y, angle);
                 float p = 1f - launchAnim / launchDuration;
-                Draw.rect(payloadRegion, x, y + p * size * tilesize * 0.5f);
+                float dist = p * size * tilesize * 0.5f;
+                Draw.rect(
+                    payloadRegion,
+                    x + Angles.trnsx(angle, dist),
+                    y + Angles.trnsy(angle, dist),
+                    angle - 90f
+                );
             }else if(items.get(SItems.payload) > 0){
-                Draw.rect(loadedRegion, x, y);
+                Draw.rect(loadedRegion, x, y, angle);
             }else{
-                Draw.rect(emptyRegion, x, y);
+                Draw.rect(emptyRegion, x, y, angle);
             }
         }
 

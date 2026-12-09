@@ -1,1 +1,1 @@
-rootProject.name = "sahed"
+rootProject.name = "more-drones"

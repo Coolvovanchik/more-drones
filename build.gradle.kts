@@ -52,13 +52,72 @@ dependencies{
     }
 }
 
-tasks.jar{
-    archiveFileName.set("${projectName}Desktop.jar")
+// ---- Android packaging ----
+// Mindustry on Android loads java mods through DexClassLoader, so the jar must also contain classes.dex.
+// Desktop ignores it and keeps using the .class files, so one jar works everywhere.
+val sdkDir: File? = listOfNotNull(
+    System.getenv("ANDROID_HOME"),
+    System.getenv("ANDROID_SDK_ROOT"),
+    System.getProperty("user.home")?.let{ "$it/AppData/Local/Android/Sdk" },
+    System.getProperty("user.home")?.let{ "$it/Android/Sdk" }
+).map{ file(it) }.firstOrNull{ it.isDirectory }
+
+fun newestDirWith(parent: File?, names: List<String>): File? =
+    parent?.listFiles()?.sortedByDescending{ it.name }?.firstOrNull{ dir -> names.any{ File(dir, it).exists() } }
+
+val buildToolsDir = newestDirWith(sdkDir?.resolve("build-tools"), listOf("d8.bat", "d8"))
+val androidJar = newestDirWith(sdkDir?.resolve("platforms"), listOf("android.jar"))?.resolve("android.jar")
+
+val dexInput = layout.buildDirectory.file("dex-input.jar")
+val dexOutput = layout.buildDirectory.dir("dex")
+
+val dexClassesJar = tasks.register<Jar>("dexClassesJar"){
+    dependsOn(tasks.classes)
+    archiveFileName.set("dex-input.jar")
+    destinationDirectory.set(layout.buildDirectory)
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from(layout.buildDirectory.dir("classes/java/main"))
+    include("**/*.class")
+}
+
+val dex = tasks.register("dex"){
+    group = "build"
+    description = "Converts the compiled classes into classes.dex so the jar loads on Android."
+    dependsOn(dexClassesJar)
+    outputs.file(dexOutput.map{ it.file("classes.dex") })
+    onlyIf{ buildToolsDir != null && androidJar != null }
+    doLast{
+        val d8 = buildToolsDir!!.resolve(if(isWindows) "d8.bat" else "d8")
+        val out = dexOutput.get().asFile
+        out.mkdirs()
+        File(out, "classes.dex").delete()
+
+        val cmd = mutableListOf(
+            d8.absolutePath,
+            "--min-api", "21",
+            "--lib", androidJar!!.absolutePath
+        )
+        if(localGameJar.exists()) cmd.addAll(listOf("--classpath", localGameJar.absolutePath))
+        cmd.addAll(listOf("--output", out.absolutePath, dexInput.get().asFile.absolutePath))
+
+        val code = ProcessBuilder(cmd).inheritIO().start().waitFor()
+        if(code != 0) throw GradleException("d8 failed with exit code $code")
+        println("classes.dex: ${File(out, "classes.dex").length()} bytes")
+    }
+}
+
+tasks.jar{
+    archiveFileName.set(if(projectName == "sahed") "sahedDesktop.jar" else "MoreDrones.jar")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    dependsOn(dex)
 
     from(configurations.runtimeClasspath.map{ files ->
         files.map{ if(it.isDirectory) it else zipTree(it) }
     })
+
+    from(dexOutput){
+        include("classes.dex")
+    }
 
     from(projectDir){
         include("mod.hjson")
