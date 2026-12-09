@@ -1,10 +1,10 @@
 package sahed.content;
 
 import mindustry.content.Fx;
-import mindustry.gen.UnitEntity;
 import mindustry.type.UnitType;
 import sahed.ai.DroneAbility;
 import sahed.ai.WaypointAI;
+import sahed.type.DroneUnit;
 
 public final class SUnitTypes{
     public static UnitType drone;
@@ -13,7 +13,7 @@ public final class SUnitTypes{
 
     public static void load(){
         drone = new UnitType("drone"){{
-            constructor = UnitEntity::create;
+            constructor = DroneUnit::create;
             aiController = WaypointAI::new;
             flying = true;
             lowAltitude = true;

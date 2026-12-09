@@ -42,7 +42,7 @@ public class DroneHudFragment{
             t.bottom().left();
             t.visible(ManualSession::isActive);
             t.add(joystick).size(160f).padLeft(28f).padBottom(36f);
-            t.update(() -> ManualSession.mobileControl(joystick.axisX(), joystick.axisY()));
+            t.update(() -> ManualSession.setMobileAxis(joystick.axisX(), joystick.axisY()));
         });
     }
 }

@@ -1,9 +1,7 @@
 package sahed.session;
 
 import arc.Core;
-import arc.math.Angles;
 import arc.math.Mathf;
-import arc.util.Time;
 import mindustry.Vars;
 import mindustry.gen.Call;
 import mindustry.gen.Player;
@@ -14,9 +12,14 @@ import sahed.ui.DroneHudFragment;
 
 /** Client-side state of a manually piloted kamikaze drone. */
 public final class ManualSession{
+    /** how quickly the camera catches up with the drone; lower = smoother */
+    private static final float cameraSmoothing = 0.5f;
+
     private static Unit controlled;
     private static boolean active;
     private static DroneHudFragment hud;
+
+    private static float axisX, axisY;
 
     private ManualSession(){}
 
@@ -38,10 +41,25 @@ public final class ManualSession{
         Unit unit = player == null ? null : player.unit();
 
         if(unit != null && unit.isValid() && !unit.dead && unit.type == SUnitTypes.drone){
+            if(!active) Core.camera.position.set(unit.x, unit.y);
             controlled = unit;
             active = true;
         }else if(active){
             reset();
+            return;
+        }
+
+        if(!active || !Vars.mobile) return;
+
+        //a lost touch must never leave the drone flying on its own
+        if(!Core.input.isTouched()){
+            axisX = axisY = 0f;
+        }
+
+        //the stick drives the drone, so the camera has to travel with it
+        Unit drone = controlled;
+        if(drone != null && drone.isValid() && !drone.dead){
+            Core.camera.position.lerpDelta(drone, cameraSmoothing);
         }
     }
 
@@ -49,8 +67,28 @@ public final class ManualSession{
         return active && controlled != null && controlled.isValid() && !controlled.dead;
     }
 
+    /** True for the drone this client is currently piloting by hand. */
+    public static boolean isManual(Unit unit){
+        return active && controlled == unit && Vars.player != null && Vars.player.unit() == unit;
+    }
+
     public static Unit unit(){
         return controlled;
+    }
+
+    /** Mobile only: axes from the on-screen stick, read by the drone in its own update. */
+    public static void setMobileAxis(float x, float y){
+        if(!Vars.mobile) return;
+        axisX = Mathf.clamp(x, -1f, 1f);
+        axisY = Mathf.clamp(y, -1f, 1f);
+    }
+
+    public static float axisX(){
+        return axisX;
+    }
+
+    public static float axisY(){
+        return axisY;
     }
 
     /** Remaining flight time, in ticks, read from the synced drone ability. */
@@ -74,34 +112,9 @@ public final class ManualSession{
         Call.unitDeath(unit.id);
     }
 
-    /**
-     * Mobile only: drive the drone with the on-screen stick instead of dragging the camera.
-     * Runs from the HUD scene update, i.e. after the vanilla input has moved the unit.
-     */
-    public static void mobileControl(float axisX, float axisY){
-        if(!Vars.mobile || !isActive()) return;
-        if(Vars.state == null || !Vars.state.isGame() || Vars.state.isPaused()) return;
-
-        Unit unit = controlled;
-        if(unit == null || unit.dead || !unit.isValid()) return;
-        if(Vars.player == null || Vars.player.unit() != unit) return;
-
-        float power = Math.min(Mathf.len(axisX, axisY), 1f);
-        if(power <= 0.001f){
-            unit.vel.setZero();
-        }else{
-            float angle = Mathf.angle(axisX, axisY);
-            unit.rotation = Angles.moveToward(unit.rotation, angle, unit.type.rotateSpeed * Time.delta);
-            float speed = unit.speed() * power;
-            unit.vel.set(Angles.trnsx(unit.rotation, speed), Angles.trnsy(unit.rotation, speed));
-        }
-
-        //the stick drives the drone, not the camera: keep the drone centered so it does not fly off screen
-        Core.camera.position.set(unit.x, unit.y);
-    }
-
     public static void reset(){
         active = false;
         controlled = null;
+        axisX = axisY = 0f;
     }
 }
