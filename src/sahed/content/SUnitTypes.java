@@ -38,6 +38,7 @@ public final class SUnitTypes{
             useUnitCap = false;
             createWreck = false;
             buildSpeed = -1f;
+            drawCell = false;
             deathExplosionEffect = Fx.massiveExplosion;
             abilities.add(new DroneAbility());
         }};

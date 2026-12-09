@@ -19,8 +19,8 @@ if errorlevel 1 (
 )
 
 echo.
-if exist "build\libs\sahedDesktop.jar" (
-    echo [OK] build\libs\sahedDesktop.jar
+if exist "build\libs\MoreDrones.jar" (
+    echo [OK] build\libs\MoreDrones.jar
     echo Copy it to %%appdata%%\Mindustry\mods\ and restart the game.
 ) else (
     echo [ERROR] jar was not produced.

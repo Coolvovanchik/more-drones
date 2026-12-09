@@ -45,7 +45,8 @@ public class DroneAbility extends Ability{
 
     @Override
     public void death(Unit unit){
-        if(net.client()) return;
-        Damage.dynamicExplosion(unit.x, unit.y, blastFlammability, blastExplosiveness, 0f, blastRadius, true, true, unit.team, Fx.dynamicExplosion, 3f);
+        //damage and fire bullets are server-authoritative, but the blast visuals must run on clients too
+        boolean server = !net.client();
+        Damage.dynamicExplosion(unit.x, unit.y, blastFlammability, blastExplosiveness, 0f, blastRadius, server, server, unit.team, Fx.dynamicExplosion, 3f);
     }
 }

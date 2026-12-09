@@ -37,34 +37,34 @@ public final class EclipseTree{
         boolean eclipse = mods.getMod("eclipse") != null;
 
         TechNode plasticFactory = attach(
-            eclipse ? find("eclipse-polyethylene") : null,
+            eclipse ? "eclipse-polyethylene" : null,
             "oil-extractor",
             SBlocks.plasticFactory,
-            with(mindustry.content.Items.copper, 40, mindustry.content.Items.lead, 30, mindustry.content.Items.graphite, 20)
+            with(mindustry.content.Items.copper, 60, mindustry.content.Items.lead, 50, mindustry.content.Items.graphite, 40)
         );
         node(plasticFactory, SItems.plastic, with());
 
         TechNode batteryFactory = attach(
-            eclipse ? find("eclipse-industrial-battery") : null,
+            eclipse ? "eclipse-lead-acid-cell" : null,
             "silicon-smelter",
             SBlocks.batteryFactory,
-            with(mindustry.content.Items.copper, 50, mindustry.content.Items.lead, 50, mindustry.content.Items.silicon, 20)
+            with(mindustry.content.Items.copper, 80, mindustry.content.Items.lead, 80, mindustry.content.Items.silicon, 40)
         );
         node(batteryFactory, SItems.batteryEmpty, with());
 
         TechNode charger = node(
             batteryFactory,
             SBlocks.batteryCharger,
-            with(mindustry.content.Items.copper, 40, mindustry.content.Items.lead, 40, mindustry.content.Items.silicon, 20)
+            with(mindustry.content.Items.copper, 80, mindustry.content.Items.lead, 70, mindustry.content.Items.silicon, 50, mindustry.content.Items.graphite, 40)
         );
         charger.objectives.add(new Produce(SItems.batteryEmpty));
         node(charger, SItems.batteryCharged, with());
 
         TechNode shahedFactory = attach(
-            eclipse ? find("eclipse-microchip") : null,
+            eclipse ? "eclipse-control-unit" : null,
             "air-factory",
             SBlocks.shahedFactory,
-            with(mindustry.content.Items.copper, 60, mindustry.content.Items.lead, 50, mindustry.content.Items.silicon, 40, mindustry.content.Items.titanium, 40)
+            with(mindustry.content.Items.copper, 120, mindustry.content.Items.lead, 110, mindustry.content.Items.silicon, 90, mindustry.content.Items.titanium, 90, mindustry.content.Items.metaglass, 60)
         );
         shahedFactory.objectives.add(new Produce(SItems.batteryCharged));
         shahedFactory.objectives.add(new Produce(SItems.plastic));
@@ -73,7 +73,7 @@ public final class EclipseTree{
         TechNode warheadFactory = node(
             shahedFactory,
             SBlocks.warheadFactory,
-            with(mindustry.content.Items.copper, 80, mindustry.content.Items.lead, 70, mindustry.content.Items.silicon, 50, mindustry.content.Items.titanium, 40)
+            with(mindustry.content.Items.copper, 130, mindustry.content.Items.lead, 110, mindustry.content.Items.silicon, 90, mindustry.content.Items.titanium, 80, mindustry.content.Items.metaglass, 60)
         );
         warheadFactory.objectives.add(new Produce(SItems.batteryCharged));
         node(warheadFactory, SItems.warhead, with());
@@ -81,18 +81,22 @@ public final class EclipseTree{
         TechNode launcher = node(
             shahedFactory,
             SBlocks.launcher,
-            with(mindustry.content.Items.copper, 80, mindustry.content.Items.lead, 70, mindustry.content.Items.silicon, 50, mindustry.content.Items.titanium, 50, mindustry.content.Items.metaglass, 20)
+            with(mindustry.content.Items.copper, 150, mindustry.content.Items.lead, 130, mindustry.content.Items.silicon, 100, mindustry.content.Items.titanium, 90, mindustry.content.Items.metaglass, 60)
         );
         launcher.objectives.add(new Produce(SItems.payload));
-        node(launcher, SUnitTypes.drone, with(mindustry.content.Items.silicon, 30, mindustry.content.Items.titanium, 20));
+        node(launcher, SUnitTypes.drone, with(mindustry.content.Items.silicon, 50, mindustry.content.Items.titanium, 40));
 
-        Log.info("sahed: tech tree attached (@)", eclipse ? "ECLIPSE" : "vanilla");
+        Log.info("more-drones: tech tree attached (@)", eclipse ? "ECLIPSE" : "vanilla");
     }
 
-    private static TechNode attach(TechNode preferred, String fallbackName, Block content, ItemStack[] costs){
-        TechNode parent = preferred != null ? preferred : find(fallbackName);
+    private static TechNode attach(String preferredName, String fallbackName, Block content, ItemStack[] costs){
+        TechNode parent = preferredName != null ? find(preferredName) : null;
+        if(preferredName != null && parent == null){
+            Log.warn("more-drones: ECLIPSE tech node '@' not found, falling back to '@'", preferredName, fallbackName);
+        }
+        if(parent == null) parent = find(fallbackName);
         if(parent == null){
-            Log.warn("sahed: tech parent '@' not found, placing at the tree root", fallbackName);
+            Log.warn("more-drones: tech parent '@' not found, placing at the tree root", fallbackName);
             parent = TechTree.all.first();
         }
         return node(parent, content, costs);

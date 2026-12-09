@@ -107,9 +107,15 @@ val dex = tasks.register("dex"){
 }
 
 tasks.jar{
-    archiveFileName.set(if(projectName == "sahed") "sahedDesktop.jar" else "MoreDrones.jar")
+    archiveFileName.set("MoreDrones.jar")
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     dependsOn(dex)
+
+    doFirst{
+        if(!File(dexOutput.get().asFile, "classes.dex").exists()){
+            logger.warn("[more-drones] classes.dex is missing: this jar will work on desktop but NOT on Android. Set ANDROID_HOME/ANDROID_SDK_ROOT or install the Android SDK build-tools.")
+        }
+    }
 
     from(configurations.runtimeClasspath.map{ files ->
         files.map{ if(it.isDirectory) it else zipTree(it) }

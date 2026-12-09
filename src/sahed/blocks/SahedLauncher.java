@@ -1,6 +1,7 @@
 package sahed.blocks;
 
 import arc.Core;
+import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.TextureRegion;
 import arc.math.Angles;
@@ -16,9 +17,11 @@ import arc.util.io.Writes;
 import mindustry.content.Fx;
 import mindustry.content.Items;
 import mindustry.gen.Building;
+import mindustry.gen.Call;
 import mindustry.gen.Player;
 import mindustry.gen.Unit;
 import mindustry.graphics.Pal;
+import mindustry.net.Administration.ActionType;
 import mindustry.type.Category;
 import mindustry.type.Item;
 import mindustry.ui.Bar;
@@ -36,6 +39,8 @@ import static mindustry.type.ItemStack.with;
  * saved route or under direct player control.
  */
 public class SahedLauncher extends Block{
+    public static final int maxRoutePoints = 8;
+
     public float cooldownTime = 40f * 60f;
     public float launchDuration = 90f;
 
@@ -57,11 +62,11 @@ public class SahedLauncher extends Block{
         health = 900;
         category = Category.units;
         requirements(Category.units, with(
-            Items.copper, 140,
-            Items.lead, 120,
-            Items.silicon, 70,
-            Items.titanium, 60,
-            Items.metaglass, 40
+            Items.copper, 260,
+            Items.lead, 220,
+            Items.silicon, 150,
+            Items.titanium, 130,
+            Items.metaglass, 80
         ));
     }
 
@@ -168,24 +173,44 @@ public class SahedLauncher extends Block{
             SUnitTypes.drone.spawn(team, sx, sy, angle, unit -> {
                 if(pendingAuto){
                     unit.controller(new WaypointAI(pendingRoute));
-                }else if(pendingPlayer != null){
-                    pendingPlayer.unit(unit);
+                }else if(pendingPlayer != null && state.rules.possessionAllowed
+                    && (!net.server() || netServer.admins.allowAction(pendingPlayer, ActionType.control, action -> action.unit = unit))){
+                    //server-side Player.unit() only changes the local controller; the packet tells the owning client to possess too
+                    Call.unitControl(pendingPlayer, unit);
+                }else{
+                    //no valid recipient: do not leave a free-roaming drone behind
+                    unit.kill();
                 }
                 pendingAuto = false;
                 pendingPlayer = null;
                 pendingRoute.clear();
             });
 
-            Fx.spawn.at(sx, sy);
+            if(!headless) Fx.spawn.at(sx, sy);
+            if(net.server()) Call.effect(Fx.spawn, sx, sy, angle, Color.white);
+        }
+
+        @Override
+        public void onDestroyed(){
+            pendingAuto = false;
+            pendingPlayer = null;
+            pendingRoute.clear();
+            launchAnim = 0f;
+            super.onDestroyed();
         }
 
         @Override
         public void configured(@Nullable Unit builder, @Nullable Object value){
+            super.configured(builder, value);
+
             if(value instanceof Vec2[] pts){
                 route.clear();
+                float maxX = world == null ? Float.MAX_VALUE : world.unitWidth();
+                float maxY = world == null ? Float.MAX_VALUE : world.unitHeight();
                 for(Vec2 v : pts){
-                    if(route.size >= 8) break;
-                    route.add(new Vec2(v));
+                    if(route.size >= maxRoutePoints) break;
+                    if(v == null || !Float.isFinite(v.x) || !Float.isFinite(v.y)) continue;
+                    route.add(new Vec2(Mathf.clamp(v.x, 0f, maxX), Mathf.clamp(v.y, 0f, maxY)));
                 }
                 confirmed = false;
                 syncNow();
@@ -287,10 +312,11 @@ public class SahedLauncher extends Block{
             cooldown = read.f();
             launchAnim = read.f();
             confirmed = read.bool();
-            int length = read.s();
+            int length = Mathf.clamp((int)read.s(), 0, maxRoutePoints);
             route.clear();
             for(int i = 0; i < length; i++){
-                route.add(new Vec2(read.f(), read.f()));
+                float px = read.f(), py = read.f();
+                if(Float.isFinite(px) && Float.isFinite(py)) route.add(new Vec2(px, py));
             }
         }
     }

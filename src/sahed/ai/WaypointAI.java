@@ -25,6 +25,9 @@ public class WaypointAI extends FlyingAI{
     public void updateMovement(){
         if(unit == null || unit.dead || net.client()) return;
 
+        //a controller may be created before the route arrives; never kill a drone just for that
+        if(points == null || points.isEmpty()) return;
+
         if(index >= points.size){
             unit.kill();
             return;

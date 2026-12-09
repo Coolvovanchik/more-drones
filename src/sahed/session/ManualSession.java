@@ -65,6 +65,8 @@ public final class ManualSession{
     public static void explode(){
         Unit unit = controlled;
         if(unit == null || unit.dead || !unit.isValid()) return;
+        //only ever detonate the drone this client actually controls
+        if(Vars.player != null && Vars.player.unit() != unit) return;
         Call.unitDeath(unit.id);
     }
 
