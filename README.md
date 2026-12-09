@@ -17,6 +17,8 @@ The **balance pass is done** (v0.3.0): production times, power draw, block costs
 
 The launcher is rotatable: it launches in the direction it faces and refuses to fire when the tile in front is blocked. The route map supports panning, pinch zoom and +/- buttons (the mouse wheel is left to the camera).
 
+On phones the manual flight uses an on-screen analog joystick instead of dragging the camera: the stick drives the drone and the camera follows it.
+
 The tech tree attaches to **ECLIPSE** when it is installed, otherwise to vanilla nodes.
 
 ## Build

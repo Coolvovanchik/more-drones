@@ -5,12 +5,14 @@ import arc.scene.Group;
 import arc.scene.ui.Label;
 import arc.scene.ui.layout.Table;
 import arc.util.Align;
+import mindustry.Vars;
 import mindustry.ui.Styles;
 import sahed.session.ManualSession;
 
 /** Bottom overlay shown only while a kamikaze drone is manually piloted. */
 public class DroneHudFragment{
     private final Label timer = new Label("");
+    private final DroneJoystick joystick = new DroneJoystick();
 
     public void build(Group parent){
         timer.setAlignment(Align.center);
@@ -30,6 +32,17 @@ public class DroneHudFragment{
                 timer.setText(Core.bundle.format("sahed.manual.timer") + ": " + seconds);
             });
             t.add(box).padBottom(150f);
+        });
+
+        //on phones the unit follows the camera by default, which is unusable for a kamikaze run
+        if(!Vars.mobile) return;
+
+        parent.fill(t -> {
+            t.name = "sahed-drone-joystick";
+            t.bottom().left();
+            t.visible(ManualSession::isActive);
+            t.add(joystick).size(160f).padLeft(28f).padBottom(36f);
+            t.update(() -> ManualSession.mobileControl(joystick.axisX(), joystick.axisY()));
         });
     }
 }
