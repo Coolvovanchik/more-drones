@@ -2,7 +2,11 @@
 
 A Mindustry **v160** (Serpulo) Java mod: a small production chain and a kamikaze drone launcher.
 
-> **Disclaimer:** this mod is fully AI-generated and is **not finished**. It works, but expect rough edges, missing polish, unbalanced numbers and possible bugs. Use at your own risk, especially in multiplayer saves you care about.
+> **Disclaimer:** this mod is fully AI-generated and is still **unfinished**. It works, but expect rough edges, missing polish and possible bugs. Use at your own risk, especially in multiplayer saves you care about.
+
+## Status
+
+The **balance pass is done** (v0.3.0): production times, power draw, block costs and research costs are final for now, and the tech tree attaches to ECLIPSE resources. The mod is not abandoned - development continues with new content, fixes and further balance tweaks in later versions.
 
 ## Content
 
