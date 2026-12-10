@@ -34,7 +34,7 @@ public final class SItems {
 
         warhead = new Item("warhead", Color.valueOf("d8d8de")){{
             cost = 2f;
-            explosiveness = 1.5f;
+            explosiveness = 10f;
             flammability = 0.2f;
         }};
     }

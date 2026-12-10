@@ -43,31 +43,35 @@ public final class EclipseTree{
         );
         node(plasticFactory, SItems.plastic, with());
 
+        //battery line is gated by the vanilla large battery, and paid mostly in titanium
         TechNode batteryFactory = attach(
-            eclipse ? "eclipse-lead-acid-cell" : null,
-            "silicon-smelter",
+            null,
+            "battery-large",
             SBlocks.batteryFactory,
-            with(mindustry.content.Items.copper, 80, mindustry.content.Items.lead, 80, mindustry.content.Items.silicon, 40)
+            with(mindustry.content.Items.titanium, 500, mindustry.content.Items.lead, 1000, mindustry.content.Items.silicon, 500)
         );
         node(batteryFactory, SItems.batteryEmpty, with());
 
         TechNode charger = node(
             batteryFactory,
             SBlocks.batteryCharger,
-            with(mindustry.content.Items.copper, 80, mindustry.content.Items.lead, 70, mindustry.content.Items.silicon, 50, mindustry.content.Items.graphite, 40)
+            with(mindustry.content.Items.titanium, 250, mindustry.content.Items.lead, 600, mindustry.content.Items.silicon, 300)
         );
         node(charger, SItems.batteryCharged, with());
 
+        //the Shahed branch is mid-game content: keep it on the vanilla air factory
+        //instead of ECLIPSE's late control-unit chain, so it is not locked behind end-game electronics
         TechNode shahedFactory = attach(
-            eclipse ? "eclipse-control-unit" : null,
+            null,
             "air-factory",
             SBlocks.shahedFactory,
             with(mindustry.content.Items.copper, 120, mindustry.content.Items.lead, 110, mindustry.content.Items.silicon, 90, mindustry.content.Items.titanium, 90, mindustry.content.Items.metaglass, 60)
         );
         node(shahedFactory, SItems.payload, with());
 
-        TechNode warheadFactory = node(
-            shahedFactory,
+        TechNode warheadFactory = attach(
+            null,
+            "pyratite-mixer",
             SBlocks.warheadFactory,
             with(mindustry.content.Items.copper, 130, mindustry.content.Items.lead, 110, mindustry.content.Items.silicon, 90, mindustry.content.Items.titanium, 80, mindustry.content.Items.metaglass, 60)
         );

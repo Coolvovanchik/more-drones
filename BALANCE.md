@@ -56,47 +56,54 @@ Total power draw of a fully running line: 240 + 240 + 480 + 1080 + 100 = **2140/
 
 | Block | Cost |
 |---|---|
-| Plastic factory | 120 copper, 90 lead, 70 graphite |
-| Battery factory | 130 copper, 120 lead, 60 graphite, 30 silicon |
-| Battery charger | 180 copper, 150 lead, 80 silicon, 70 graphite |
-| Warhead factory | 260 copper, 230 lead, 140 silicon, 110 titanium, 80 metaglass |
-| Shahed factory | 240 copper, 190 lead, 120 silicon, 110 titanium, 70 metaglass |
-| Shahed launcher | 260 copper, 220 lead, 150 silicon, 130 titanium, 80 metaglass |
+| Plastic factory | 60 copper, 50 lead, 40 graphite |
+| Battery factory | 60 copper, 90 lead, 40 graphite, 30 titanium |
+| Battery charger | 70 copper, 100 lead, 50 silicon, 40 titanium |
+| Warhead factory | 120 copper, 100 lead, 80 silicon, 60 titanium, 40 metaglass |
+| Shahed factory | 140 copper, 120 lead, 100 silicon, 80 titanium, 50 metaglass |
+| Shahed launcher | 160 copper, 140 lead, 110 silicon, 90 titanium, 60 metaglass |
 
 ## Research placement
 
 With ECLIPSE installed, the entry points hang off ECLIPSE resource nodes instead of generic vanilla nodes. Node names below were checked against the installed `palle00eclipse-build.zip` (content names are prefixed with the mod name `eclipse-`; ECLIPSE builds a TechNode for every content in its families, so all of these exist).
 
-| Our node | ECLIPSE parent | Vanilla fallback |
-|---|---|---|
-| Plastic factory | `eclipse-polyethylene` | `oil-extractor` |
-| Battery factory | `eclipse-lead-acid-cell` | `silicon-smelter` |
-| Charger | child of battery factory node | same |
-| Shahed factory | `eclipse-control-unit` | `air-factory` |
-| Warhead factory | child of shahed factory node | same |
-| Launcher | child of shahed factory node | same |
-| Drone unit | child of launcher node | same |
+| Our node | Parent (both vanilla and ECLIPSE) |
+|---|---|
+| Plastic factory | `eclipse-polyethylene` (ECLIPSE) / `oil-extractor` (vanilla) |
+| Battery factory | `battery-large` (vanilla) |
+| Charger | child of battery factory node |
+| Shahed factory | `air-factory` (vanilla mid-game) |
+| Warhead factory | `pyratite-mixer` (vanilla) |
+| Launcher | child of shahed factory node |
+| Drone unit | child of launcher node |
 
 Why these parents:
 
-- `eclipse-polyethylene` is ECLIPSE's first plastic, so "we make our own plastic" follows it naturally;
-- `eclipse-lead-acid-cell` is ECLIPSE's rechargeable cell, the direct analogue of our empty battery;
-- `eclipse-control-unit` is ECLIPSE's controller item - the right tier for an autonomous kamikaze airframe, and it already requires microchips;
+- `eclipse-polyethylene` is ECLIPSE's first plastic, so "we make our own plastic" follows it naturally; without ECLIPSE the plastic factory uses `oil-extractor`;
+- the battery line is gated by the vanilla **large battery**: a rechargeable cell is the exact analogue of our empty battery, and it puts the line at the titanium tier without needing ECLIPSE's electronics;
+- `eclipse-control-unit` was the original gate for the Shahed branch, but it sits at the end of ECLIPSE's electronics chain; the drone line is mid-game content, so it hangs off the vanilla `air-factory` in both trees;
+- the warhead is a pyratite recipe, so its factory hangs off the vanilla `pyratite-mixer`;
 - the rest of the chain stays attached to our own nodes, so it reads as one branch instead of five unrelated roots.
-
-The `attach` helper must log a warning when the preferred ECLIPSE node is not found and it had to use the vanilla fallback, so a future ECLIPSE rename does not silently move the branch.
 
 Research costs (items):
 
 | Node | Cost |
 |---|---|
 | Plastic factory | 60 copper, 50 lead, 40 graphite |
-| Battery factory | 80 copper, 80 lead, 40 silicon |
-| Battery charger | 80 copper, 70 lead, 50 silicon, 40 graphite |
+| Battery factory | 500 titanium, 1000 lead, 500 silicon |
+| Battery charger | 250 titanium, 600 lead, 300 silicon |
 | Shahed factory | 120 copper, 110 lead, 90 silicon, 90 titanium, 60 metaglass |
 | Warhead factory | 130 copper, 110 lead, 90 silicon, 80 titanium, 60 metaglass |
 | Launcher | 150 copper, 130 lead, 100 silicon, 90 titanium, 60 metaglass |
 | Drone unit | 50 silicon, 40 titanium |
+
+## 0.3.5 changes (unreleased)
+
+- Warhead factory is researched after the vanilla **pyratite mixer**, not after the Shahed factory: the warhead is a pyratite recipe, so it opens with pyratite production.
+- Warhead item explosiveness raised to 10 (payload stays 12), and its description now warns that it detonates with its container.
+- Battery factory and charger now sit after the vanilla **large battery**, with titanium-heavy research costs.
+- Battery factory and charger build costs were lowered to vanilla factory level and now require titanium: factory 60 copper / 90 lead / 40 graphite / 30 titanium, charger 70 copper / 100 lead / 50 silicon / 40 titanium.
+- All block build costs were rescaled to vanilla tiers: plastic factory 60/50/40, warhead factory 120/100/80/60/40, Shahed factory 140/120/100/80/50, launcher 160/140/110/90/60 (copper/lead/silicon/titanium/metaglass).
 
 ## 0.3.4 changes
 
@@ -110,7 +117,7 @@ Research costs (items):
 
 - launcher cooldown: 40 s;
 - shahed factory recipe and item capacities;
-- block build costs and research costs;
+- production recipes and power draw;
 - drone lifetime: 60 s.
 
 ## Rollout

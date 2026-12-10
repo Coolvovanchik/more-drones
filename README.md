@@ -14,7 +14,7 @@ The **balance pass is done** (v0.3.0): production times, power draw, block costs
 - **Blocks:** plastic factory, battery factory, battery charger, warhead factory, Shahed factory, Shahed launcher
 - **Unit:** Shahed drone — flies a saved route (up to 8 points) or is possessed by the player
 - **Explosion:** GVS-style blast with waves, shockwave and scattered fire
-- **Hazards:** charged batteries and Shahed payloads are explosive items - they detonate with the core, conveyor or factory holding them
+- **Hazards:** charged batteries, warheads and Shahed payloads are explosive items - they detonate with the core, conveyor or factory holding them
 
 The launcher is rotatable: it launches in the direction it faces and refuses to fire when the tile in front is blocked. The route map supports panning, pinch zoom and +/- buttons (the mouse wheel is left to the camera).
 

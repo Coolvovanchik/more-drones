@@ -62,11 +62,11 @@ public class SahedLauncher extends Block{
         health = 900;
         category = Category.units;
         requirements(Category.units, with(
-            Items.copper, 260,
-            Items.lead, 220,
-            Items.silicon, 150,
-            Items.titanium, 130,
-            Items.metaglass, 80
+            Items.copper, 160,
+            Items.lead, 140,
+            Items.silicon, 110,
+            Items.titanium, 90,
+            Items.metaglass, 60
         ));
     }
 

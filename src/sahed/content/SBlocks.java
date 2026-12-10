@@ -22,7 +22,7 @@ public final class SBlocks{
 
     public static void load(){
         plasticFactory = new GenericCrafter("plastic-factory"){{
-            requirements(Category.crafting, with(Items.copper, 120, Items.lead, 90, Items.graphite, 70));
+            requirements(Category.crafting, with(Items.copper, 60, Items.lead, 50, Items.graphite, 40));
             size = 2;
             hasItems = true;
             hasLiquids = true;
@@ -40,7 +40,7 @@ public final class SBlocks{
         }};
 
         batteryFactory = new GenericCrafter("battery-factory"){{
-            requirements(Category.crafting, with(Items.copper, 130, Items.lead, 120, Items.graphite, 60, Items.silicon, 30));
+            requirements(Category.crafting, with(Items.copper, 60, Items.lead, 90, Items.graphite, 40, Items.titanium, 30));
             size = 2;
             hasItems = true;
             hasLiquids = true;
@@ -57,7 +57,7 @@ public final class SBlocks{
         }};
 
         batteryCharger = new BatteryCharger("battery-charger"){{
-            requirements(Category.crafting, with(Items.copper, 180, Items.lead, 150, Items.silicon, 80, Items.graphite, 70));
+            requirements(Category.crafting, with(Items.copper, 70, Items.lead, 100, Items.silicon, 50, Items.titanium, 40));
             size = 2;
             hasItems = true;
             hasPower = true;
@@ -73,7 +73,7 @@ public final class SBlocks{
         }};
 
         shahedFactory = new GenericCrafter("shahed-factory"){{
-            requirements(Category.crafting, with(Items.copper, 240, Items.lead, 190, Items.silicon, 120, Items.titanium, 110, Items.metaglass, 70));
+            requirements(Category.crafting, with(Items.copper, 140, Items.lead, 120, Items.silicon, 100, Items.titanium, 80, Items.metaglass, 50));
             size = 3;
             hasItems = true;
             hasPower = true;
@@ -89,7 +89,7 @@ public final class SBlocks{
         }};
 
         warheadFactory = new GenericCrafter("warhead-factory"){{
-            requirements(Category.crafting, with(Items.copper, 260, Items.lead, 230, Items.silicon, 140, Items.titanium, 110, Items.metaglass, 80));
+            requirements(Category.crafting, with(Items.copper, 120, Items.lead, 100, Items.silicon, 80, Items.titanium, 60, Items.metaglass, 40));
             size = 3;
             hasItems = true;
             hasPower = true;
