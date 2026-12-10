@@ -51,6 +51,6 @@ Or install it from the in-game mod browser.
 
 ## Links
 
-- Repository: https://github.com/Coolvovanchik/more-drones
-- Releases: https://github.com/Coolvovanchik/more-drones/releases
+- Repository: https://github.com/Pinaplast/more-drones
+- Releases: https://github.com/Pinaplast/more-drones/releases
 - Mindustry: https://mindustrygame.github.io/
