@@ -62,12 +62,12 @@ public final class SBlocks{
             hasItems = true;
             hasPower = true;
             itemCapacity = 4;
-            craftTime = 60f * 60f;
+            craftTime = 25f * 60f;
             consumePower(100f / 60f);
             consumeItem(SItems.batteryEmpty, 1);
             outputItem = new ItemStack(SItems.batteryCharged, 1);
             craftEffect = Fx.none;
-            updateEffect = Fx.sparkShoot;
+            updateEffect = Fx.none;
             ambientSound = Sounds.loopElectricHum;
             ambientSoundVolume = 0.05f;
         }};
@@ -96,7 +96,7 @@ public final class SBlocks{
             itemCapacity = 60;
             craftTime = 300f;
             consumePower(8f);
-            consumeItems(with(Items.blastCompound, 10, Items.lead, 30, Items.metaglass, 10));
+            consumeItems(with(Items.pyratite, 30, Items.lead, 30, Items.metaglass, 10));
             outputItem = new ItemStack(SItems.warhead, 1);
             craftEffect = Fx.producesmoke;
             updateEffect = Fx.smoke;

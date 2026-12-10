@@ -13,11 +13,12 @@ import static mindustry.Vars.net;
 public class DroneAbility extends Ability{
     /** Ticks of flight before self-destruction (60 s at 60 fps). */
     public float lifetime = 60f * 60f;
-    /** 1.5x the old 1650 blast (~2478 total), delivered in GVS-style waves. */
-    public float blastExplosiveness = 236f;
+    /** 2x the 0.3.3 blast (~4950 total), delivered in GVS-style waves. */
+    public float blastExplosiveness = 396f;
     /** Fireball count for the GVS-style fire scatter (flammability / 4). */
     public float blastFlammability = 80f;
-    public float blastRadius = 8f;
+    /** 1.5x the 0.3.3 radius. */
+    public float blastRadius = 12f;
 
     public float timer;
 

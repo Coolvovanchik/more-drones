@@ -25,13 +25,13 @@ Our line is deliberately in the upper mid-game range: each machine is a real gri
 |---|---|---|---|---|---|
 | Plastic factory | 120f (2 s) | 3 spore pod, 0.25 oil/s | 2 plastic | 4.0 | 240 |
 | Battery factory | 150f (2.5 s) | 2 copper, 4 lead, 1 silicon, 0.2 water/s | 1 empty battery | 4.0 | 240 |
-| Battery charger | 3600f (60 s) | 1 empty battery | 1 charged battery | 1.667 (6000 total) | 100 |
-| Warhead factory | 300f (5 s) | 10 blast compound, 30 lead, 10 metaglass | 1 warhead | 8.0 | 480 |
+| Battery charger | 1500f (25 s) | 1 empty battery | 1 charged battery | 1.667 (2500 total) | 100 |
+| Warhead factory | 300f (5 s) | 30 pyratite, 30 lead, 10 metaglass | 1 warhead | 8.0 | 480 |
 | Shahed factory | 600f (10 s) | 1 charged battery, 30 plastic, 20 silicon, 15 graphite, 25 metaglass, 1 warhead | 1 shahed payload | 18.0 | 1080 |
 
-Warhead ingredients are fixed by design (10 blast compound + 30 lead + 10 metaglass). The charger keeps its 60 s cycle but now costs 3600 power per battery instead of 1000.
+Warhead recipe (0.3.4): 30 pyratite replaces blast compound, lead and metaglass are unchanged. The charger cycle is 25 s from 0.3.4 (was 60 s), so one battery costs 2500 power instead of 6000.
 
-Energy per craft (power/tick x craftTime): plastic 480, battery 600, warhead 2400, shahed payload 10800, charged battery 6000.
+Energy per craft (power/tick x craftTime): plastic 480, battery 600, warhead 2400, shahed payload 10800, charged battery 2500.
 
 Shahed factory gains **silicon** (20) compared to 0.2.0: the airframe is electronics, and silicon is a vanilla mid-tier gate. Warhead recipe stays as requested.
 
@@ -45,10 +45,10 @@ One drone needs:
 - 20 silicon -> 30 s of one silicon smelter
 - 15 graphite -> 22.5 s of one graphite press
 - 25 metaglass -> 12.5 s of one kiln
-- 1 warhead -> 5 s craft, limited by blast compound / pyratite supply
-- 1 charged battery -> 60 s per charger
+- 1 warhead -> 5 s craft, limited by pyratite supply
+- 1 charged battery -> 25 s per charger
 
-With one factory of each and one charger: about **60 s per drone**. Two chargers: about **30 s per drone**. The launcher cooldown stays at 40 s, so one launcher matches roughly one production line instead of outrunning it.
+With one factory of each and one charger: about **30 s per drone**. The launcher cooldown stays at 40 s, so one launcher stays slightly slower than one production line and does not outrun it.
 
 Total power draw of a fully running line: 240 + 240 + 480 + 1080 + 100 = **2140/s** (35.67/tick). That is about six and a half steam generators (or one small impact-reactor setup) and is meant to be the main cost of the chain, on par with ECLIPSE's heavy machinery.
 
@@ -98,12 +98,20 @@ Research costs (items):
 | Launcher | 150 copper, 130 lead, 100 silicon, 90 titanium, 60 metaglass |
 | Drone unit | 50 silicon, 40 titanium |
 
+## 0.3.4 changes
+
+- Drone kamikaze blast: **2x damage** (~4950 total, was ~2478) and **1.5x radius** (8 -> 12). The blast still arrives in GVS-style waves with fire.
+- Charged batteries are **explosive items** (`explosiveness = 2`), so a destroyed core or conveyor carrying them detonates like blast compound.
+- The Shahed payload item is explosive too (`explosiveness = 12`), so stored payloads go off with the container.
+- Charger effects: the random `sparkShoot` spray is replaced with short electric arcs across the cell plus a soft pulsing light while charging.
+- Tech tree: the `Produce ...` objectives on charger / Shahed factory / warhead factory / launcher are removed, so once the ECLIPSE anchor opens the branch only needs research, not production quotas.
+
 ## Not changed
 
 - launcher cooldown: 40 s;
-- warhead ingredient list;
-- drone explosion damage: 1.5x the old 1650 value plus GVS fire;
-- charger cycle: 60 s.
+- shahed factory recipe and item capacities;
+- block build costs and research costs;
+- drone lifetime: 60 s.
 
 ## Rollout
 

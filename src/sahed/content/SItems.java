@@ -23,12 +23,13 @@ public final class SItems {
 
         batteryCharged = new Item("battery-charged", Color.valueOf("f2d06b")){{
             cost = 1f;
+            explosiveness = 2f;
         }};
 
         payload = new Item("payload", Color.valueOf("c94b4b")){{
             cost = 1.4f;
             flammability = 0.6f;
-            explosiveness = 0.5f;
+            explosiveness = 12f;
         }};
 
         warhead = new Item("warhead", Color.valueOf("d8d8de")){{

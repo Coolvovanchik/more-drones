@@ -3,6 +3,10 @@ package sahed.blocks;
 import arc.Core;
 import arc.graphics.Color;
 import arc.graphics.g2d.*;
+import arc.math.Mathf;
+import arc.math.geom.Vec2;
+import arc.util.Time;
+import mindustry.content.Fx;
 import mindustry.graphics.Drawf;
 import mindustry.world.blocks.production.GenericCrafter;
 import sahed.content.SItems;
@@ -29,6 +33,26 @@ public class BatteryCharger extends GenericCrafter{
     }
 
     public class BatteryChargerBuild extends GenericCrafterBuild{
+        float arcTimer;
+
+        @Override
+        public void updateTile(){
+            super.updateTile();
+
+            //electric arcs across the cell while a battery is actually charging
+            if(warmup > 0.05f && progress > 0.02f){
+                arcTimer += Time.delta * warmup;
+                if(arcTimer > 70f){
+                    arcTimer = 0f;
+                    float sx = x + Mathf.range(6f), sy = y + Mathf.range(5f);
+                    Fx.chainLightning.at(
+                        sx, sy, 0f, Color.valueOf("a9d7ff"),
+                        new Vec2(x + Mathf.range(7f), y + Mathf.range(7f))
+                    );
+                }
+            }
+        }
+
         @Override
         public void draw(){
             Draw.rect(emptyRegion, x, y);
@@ -40,7 +64,8 @@ public class BatteryCharger extends GenericCrafter{
             }
 
             if(warmup > 0.001f){
-                Drawf.light(x, y, 30f * warmup, Color.valueOf("ffd37f"), 0.35f * warmup);
+                float pulse = 1f + Mathf.sin(Time.time * 0.06f) * 0.12f;
+                Drawf.light(x, y, 26f * warmup * pulse, Color.valueOf("ffd37f"), 0.26f * warmup);
             }
         }
     }

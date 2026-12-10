@@ -280,10 +280,13 @@ public class SahedLauncher extends Block{
                 Draw.rect(emptyRegion, x, y, angle);
                 float p = 1f - launchAnim / launchDuration;
                 float dist = p * size * tilesize * 0.5f;
+                //draw the drone at the size it will have as a unit, not as a tiny item icon
+                float payloadSize = SUnitTypes.drone.region.width / 4f;
                 Draw.rect(
                     payloadRegion,
                     x + Angles.trnsx(angle, dist),
                     y + Angles.trnsy(angle, dist),
+                    payloadSize, payloadSize,
                     angle - 90f
                 );
             }else if(items.get(SItems.payload) > 0){

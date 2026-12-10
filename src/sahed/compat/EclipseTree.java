@@ -5,7 +5,6 @@ import arc.util.Log;
 import mindustry.content.TechTree;
 import mindustry.content.TechTree.TechNode;
 import mindustry.game.EventType.ContentInitEvent;
-import mindustry.game.Objectives.Produce;
 import mindustry.ctype.UnlockableContent;
 import mindustry.type.ItemStack;
 import mindustry.world.Block;
@@ -57,7 +56,6 @@ public final class EclipseTree{
             SBlocks.batteryCharger,
             with(mindustry.content.Items.copper, 80, mindustry.content.Items.lead, 70, mindustry.content.Items.silicon, 50, mindustry.content.Items.graphite, 40)
         );
-        charger.objectives.add(new Produce(SItems.batteryEmpty));
         node(charger, SItems.batteryCharged, with());
 
         TechNode shahedFactory = attach(
@@ -66,8 +64,6 @@ public final class EclipseTree{
             SBlocks.shahedFactory,
             with(mindustry.content.Items.copper, 120, mindustry.content.Items.lead, 110, mindustry.content.Items.silicon, 90, mindustry.content.Items.titanium, 90, mindustry.content.Items.metaglass, 60)
         );
-        shahedFactory.objectives.add(new Produce(SItems.batteryCharged));
-        shahedFactory.objectives.add(new Produce(SItems.plastic));
         node(shahedFactory, SItems.payload, with());
 
         TechNode warheadFactory = node(
@@ -75,7 +71,6 @@ public final class EclipseTree{
             SBlocks.warheadFactory,
             with(mindustry.content.Items.copper, 130, mindustry.content.Items.lead, 110, mindustry.content.Items.silicon, 90, mindustry.content.Items.titanium, 80, mindustry.content.Items.metaglass, 60)
         );
-        warheadFactory.objectives.add(new Produce(SItems.batteryCharged));
         node(warheadFactory, SItems.warhead, with());
 
         TechNode launcher = node(
@@ -83,7 +78,6 @@ public final class EclipseTree{
             SBlocks.launcher,
             with(mindustry.content.Items.copper, 150, mindustry.content.Items.lead, 130, mindustry.content.Items.silicon, 100, mindustry.content.Items.titanium, 90, mindustry.content.Items.metaglass, 60)
         );
-        launcher.objectives.add(new Produce(SItems.payload));
         node(launcher, SUnitTypes.drone, with(mindustry.content.Items.silicon, 50, mindustry.content.Items.titanium, 40));
 
         Log.info("more-drones: tech tree attached (@)", eclipse ? "ECLIPSE" : "vanilla");
