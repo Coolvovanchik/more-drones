@@ -1,4 +1,4 @@
-# Balance (0.4.0)
+# Balance (0.4.1)
 
 This file records the numbers shipped in the More Drones production chain.
 
@@ -101,6 +101,18 @@ Research costs (items):
 | Cargo station | 1800 titanium, 3000 lead, 1200 silicon, 500 metaglass + produce one cargo drone |
 | Liquid station | 1800 titanium, 3000 lead, 1200 silicon, 700 metaglass + produce one cargo drone |
 
+## 0.4.1 changes
+
+Multiplayer sync and edge-case fixes; no recipe, power, cost or stat changes.
+
+- Cargo and liquid stations send a compact snapshot (base health/items/power plus phase, link, drone id, job target, cooldown, return timer, parked flag and pad animation) instead of re-sending the whole save block every 6 seconds.
+- The receiving station reserves room for cargo that is already in the air, so it cannot fill up mid-flight and force the shipment to fly back.
+- A destroyed sender clears its parked drone on the receiver immediately; stale parked flags are repaired on load and during play.
+- Corrupt saved flight state (outbound leg with no drone) recovers to idle instead of wedging the station; a station can no longer deliver to itself through a corrupt job link.
+- Stations now report **No power** instead of looking ready while unable to launch.
+- Excess empty batteries are dumped back to neighbours, and legacy saves cannot put a kit or battery into the transit buffer.
+- Electro station: discharging now reports active, the base draw runs so the team/status overlay is visible, and the leftover sprite debug log was removed.
+
 ## 0.4.0 changes
 
 Cargo drone logistics line (capsules were dropped; normal items and liquids are carried):
@@ -146,4 +158,4 @@ Cargo drone logistics line (capsules were dropped; normal items and liquids are 
 
 ## Rollout
 
-Published as release `More Drones v0.4.0 [v160]` with `MoreDrones.jar`, built with `classes.dex`.
+Published as release `More Drones v0.4.1 [v160]` with `MoreDrones.jar`, built with `classes.dex`.

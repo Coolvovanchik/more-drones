@@ -6,9 +6,11 @@ A Mindustry **v160** (Serpulo) Java mod: a small production chain and a kamikaze
 
 ## Status
 
-Current release: **0.4.0**. The **balance pass is done**: production times, power draw, block costs and research costs are final for now. Build costs match vanilla blocks of the same tier, and the tech tree attaches to vanilla and ECLIPSE nodes. The mod is not abandoned - development continues with new content, fixes and further balance tweaks in later versions.
+Current release: **0.4.1**. The **balance pass is done**: production times, power draw, block costs and research costs are final for now. Build costs match vanilla blocks of the same tier, and the tech tree attaches to vanilla and ECLIPSE nodes. The mod is not abandoned - development continues with new content, fixes and further balance tweaks in later versions.
 
 0.4.0 adds a cargo drone logistics line - a drone factory produces cargo drones as items, and a pair of cargo/liquid stations ships up to 200 items or 400 liquid per automatic round trip - and a 3x3 electro station with a 1000 power buffer.
+
+0.4.1 hardens that line for multiplayer: station links, flight phase, drone position, cooldown and the parked drone now travel in a compact sync packet instead of a full save blob, and several edge cases were fixed (stale parked drones after a destroyed sender, receivers filling up mid-flight, corrupt saved flight state, and the missing no-power status).
 
 ## Content
 
@@ -70,6 +72,8 @@ Copy `MoreDrones.jar` into the Mindustry mods folder:
 - Android: `Android/data/io.anuke.mindustry/files/mods`
 
 Or install it from the in-game mod browser.
+
+For multiplayer, install the same mod version on the host and on every client; Mindustry refuses to connect when the mod versions differ.
 
 ## Links
 

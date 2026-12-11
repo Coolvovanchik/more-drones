@@ -160,7 +160,20 @@ public class CargoStation extends Block{
             if(item == SItems.batteryCharged) return maxCharged - items.get(item);
             if(item == SItems.batteryEmpty) return maxEmpty - items.get(item) - reserved;
             if(liquidMode) return 0;
-            return cargoCapacity - cargoCount();
+            //keep room for cargo that is already flying here, so a busy receiver cannot
+            //fill up while the drone is in the air and force the cargo to fly back
+            return cargoCapacity - cargoCount() - inboundCargo();
+        }
+
+        /** Normal cargo on an inbound drone owned by the station linked here. */
+        int inboundCargo(){
+            CargoStationBuild src = incoming();
+            if(src == null || src.phase != phaseOut || src.jobLink != pos()) return 0;
+            int sum = 0;
+            for(Item item : content.items()){
+                if(!special(item)) sum += src.transit.get(item);
+            }
+            return sum;
         }
 
         @Override
@@ -176,8 +189,15 @@ public class CargoStation extends Block{
         @Override
         public boolean acceptLiquid(Building source, Liquid liquid){
             if(!liquidMode) return false;
-            //while the drone is away the tank is booked for its cargo: no other liquid may enter
+            //while our own drone is away the tank is booked for its cargo: no other liquid may enter
             if(transitLiquid != null && transitLiquid != liquid) return false;
+            CargoStationBuild src = incoming();
+            if(src != null && src.phase == phaseOut && src.jobLink == pos() && src.transitLiquid != null){
+                //an inbound tank is booked for its cargo: only that liquid, and only into the free part
+                if(src.transitLiquid != liquid) return false;
+                return (liquids.current() == liquid || liquids.currentAmount() < 0.2f)
+                    && liquids.currentAmount() + src.transitLiquidAmount < liquidCapacity - 0.001f;
+            }
             return (liquids.current() == liquid || liquids.currentAmount() < 0.2f)
                 && liquids.currentAmount() < liquidCapacity - 0.001f;
         }
@@ -193,7 +213,7 @@ public class CargoStation extends Block{
         public @Nullable CargoStationBuild dest(){
             if(jobLink == -1 || world == null) return null;
             Building b = world.build(jobLink);
-            return b instanceof CargoStationBuild c && c.block == block && c.team == team ? c : null;
+            return b instanceof CargoStationBuild c && c != this && c.block == block && c.team == team ? c : null;
         }
 
         public @Nullable Unit drone(){
@@ -267,13 +287,38 @@ public class CargoStation extends Block{
                 receiver = link == -1 && incomingPos != -1;
             }
 
+            //the parked guest only exists while its own sender is paused here; repair a
+            //stale flag left by a lost sync, a destroyed sender or an unloaded save
+            if(parked){
+                CargoStationBuild src = incoming();
+                //clients only require a valid sender: the receiver's parked flag and the
+                //sender's live state arrive in separate packets, so phase/drone checks here
+                //would erase a freshly parked drone whenever the packets arrive out of order
+                boolean stale = src == null || src.dest() != this;
+                if(!net.client()){
+                    stale |= src.droneId >= 0 || src.phase != phaseBack;
+                }
+                if(stale){
+                    parked = false;
+                    syncNow();
+                }
+            }
+
             if(net.client()) return;
+
+            //a corrupt save can land here with an outbound leg but no drone: recover it
+            if(phase == phaseOut && droneId < 0){
+                loseDrone();
+                return;
+            }
 
             dumpTimer += Time.delta;
             if(dumpTimer >= 2f){
                 dumpTimer = 0f;
                 //a spent cell goes back to a charger or storage next to the station
                 if(items.get(SItems.batteryEmpty) > 0) dump(SItems.batteryEmpty);
+                //over-capacity empties (legacy saves, failed dumps) must not block launches forever
+                if(items.get(SItems.batteryEmpty) > maxEmpty) dump(SItems.batteryEmpty);
                 //a receiving station pours what it got into its neighbours
                 if(receiver && phase == phaseIdle && droneId < 0) dumpCargo();
             }
@@ -589,8 +634,21 @@ public class CargoStation extends Block{
         @Override
         public void onDestroyed(){
             CargoStationBuild d = dest();
-            if(d != null) d.parked = false;
+            if(d != null){
+                d.parked = false;
+                d.syncNow();
+            }
             super.onDestroyed();
+        }
+
+        @Override
+        public void afterReadAll(){
+            super.afterReadAll();
+            //resolve the pair right after the save is loaded instead of waiting for the scan
+            if(world != null){
+                incomingPos = findIncomingPos();
+                receiver = link == -1 && incomingPos != -1;
+            }
         }
 
         /** Where the flying drone should go; the station owns every waypoint index. */
@@ -704,10 +762,14 @@ public class CargoStation extends Block{
             receiver = false;
             if(world == null) return;
             Building b = world.build(target);
-            if(b instanceof CargoStationBuild c && c != this && c.link == pos()){
-                c.link = -1;
-                c.receiver = true;
+            if(b instanceof CargoStationBuild c && c != this && c.block == block && c.team == team){
+                if(c.link == pos()){
+                    c.link = -1;
+                }
+                //the target's incoming cache must point at this station before the first
+                //drone leaves, not half a second later when its periodic scan runs
                 c.incomingPos = pos();
+                c.receiver = c.link == -1;
                 c.syncNow();
             }
         }
@@ -875,6 +937,7 @@ public class CargoStation extends Block{
             if(cooldown > 0f) return Core.bundle.get("more-drones.station.status.cooldown");
             if(items.get(SItems.batteryCharged) <= 0) return Core.bundle.get("more-drones.station.status.no-battery");
             if(items.get(SItems.batteryEmpty) >= maxEmpty) return Core.bundle.get("more-drones.station.status.empties-full");
+            if(!powered()) return Core.bundle.get("more-drones.station.status.no-power");
             boolean empty = liquidMode ? liquids.currentAmount() < minLiquid : cargoCount() < minItems;
             if(empty) return Core.bundle.get("more-drones.station.status.waiting");
             return Core.bundle.get("more-drones.station.status.ready");
@@ -884,8 +947,17 @@ public class CargoStation extends Block{
 
         @Override
         public void writeSync(Writes write){
-            super.writeSync(write);
-            //presentation-only tail; the save format below stays unchanged
+            //base state: health, items, power, enabled, liquids (small, and changes constantly)
+            writeBase(write);
+            //live flight state; the route and the transit buffer are save/config data and
+            //never need to be in a periodic snapshot, so they stay out of the sync packet
+            write.b((byte)phase);
+            write.i(link);
+            write.i(droneId);
+            write.i(jobLink);
+            write.s((short)navIndex);
+            write.f(cooldown);
+            write.f(returnWait);
             write.bool(parked);
             write.f(dockAnim);
             write.f(padFx);
@@ -894,7 +966,16 @@ public class CargoStation extends Block{
         @Override
         public void readSync(Reads read, byte revision){
             float oldPadFx = padFx;
-            super.readSync(read, revision);
+            readBase(read);
+            phase = Mathf.clamp((int)read.b(), 0, phaseBack);
+            link = read.i();
+            droneId = read.i();
+            jobLink = read.i();
+            navIndex = Math.max(0, read.s());
+            float newCooldown = read.f();
+            cooldown = Float.isFinite(newCooldown) && newCooldown > 0f ? newCooldown : 0f;
+            float newReturnWait = read.f();
+            returnWait = Float.isFinite(newReturnWait) && newReturnWait > 0f ? newReturnWait : 0f;
             parked = read.bool();
             dockAnim = read.f();
             padFx = read.f();
@@ -964,7 +1045,9 @@ public class CargoStation extends Block{
                 int id = read.s();
                 int amount = read.i();
                 if(id >= 0 && id < content.items().size && amount > 0){
-                    transit.add(content.item(id), amount);
+                    Item item = content.item(id);
+                    //a legacy save must never wedge the station with a kit/battery in transit
+                    if(!special(item)) transit.add(item, amount);
                 }
             }
 

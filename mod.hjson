@@ -14,7 +14,7 @@ main: "sahed.SahedMod"
 description: "Adds plastic, batteries, warheads, a rotatable kamikaze drone launcher and an automatic cargo drone line for Serpulo, with an on-screen joystick for the drone on phones. Fully AI-generated: balance pass is done, development continues."
 
 #the mod version
-version: "0.4.0"
+version: "0.4.1"
 
 #the minimum game build required to run this mod
 minGameVersion: 160

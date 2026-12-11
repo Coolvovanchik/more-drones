@@ -3,7 +3,6 @@ package sahed.content;
 import arc.graphics.Color;
 import arc.math.Angles;
 import arc.math.Mathf;
-import arc.util.Log;
 import mindustry.Vars;
 import mindustry.content.Fx;
 import mindustry.gen.Unit;
@@ -126,7 +125,6 @@ public final class SUnitTypes{
             @Override
             public void load(){
                 super.load();
-                Log.info("cargo drone sprite: @ found=@ @x@", name, region.found(), region.width, region.height);
                 //the folded kit is drawn with the real unit sprite once the unit region exists
                 if(SItems.droneKit != null && region.found()){
                     SItems.droneKit.fullIcon = SItems.droneKit.uiIcon = region;

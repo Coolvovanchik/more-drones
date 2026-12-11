@@ -149,15 +149,18 @@ public class ElectroStation extends PowerDistributor{
 
         @Override
         public void draw(){
+            //base pass also draws the team/status overlay that the charge sprite would cover
+            super.draw();
             int s = stage();
-            Draw.rect(s == 0 ? emptyRegion : s == 4 ? fullRegion : s == 1 ? region1 : s == 2 ? region2 : region3, x, y);
+            if(s > 0){
+                Draw.rect(s == 4 ? fullRegion : s == 1 ? region1 : s == 2 ? region2 : region3, x, y);
+            }
         }
 
         @Override
         public BlockStatus status(){
-            if(!items.has(SItems.batteryCharged)) return BlockStatus.noInput;
-            if(power.status >= 0.999f) return BlockStatus.active;
-            return BlockStatus.noOutput;
+            //a charged cell is active whether it is charging or feeding the grid
+            return items.has(SItems.batteryCharged) ? BlockStatus.active : BlockStatus.noInput;
         }
 
         void syncNow(){
