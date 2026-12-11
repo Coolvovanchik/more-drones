@@ -6,6 +6,8 @@ import mindustry.type.*;
 import mindustry.world.Block;
 import mindustry.world.blocks.production.GenericCrafter;
 import sahed.blocks.BatteryCharger;
+import sahed.blocks.CargoStation;
+import sahed.blocks.ElectroStation;
 import sahed.blocks.SahedLauncher;
 
 import static mindustry.type.ItemStack.with;
@@ -14,9 +16,13 @@ public final class SBlocks{
     public static Block plasticFactory;
     public static Block batteryFactory;
     public static Block batteryCharger;
+    public static Block electroStation;
     public static Block shahedFactory;
     public static Block warheadFactory;
     public static Block launcher;
+    public static Block droneFactory;
+    public static Block cargoStation;
+    public static Block liquidStation;
 
     private SBlocks(){}
 
@@ -72,6 +78,10 @@ public final class SBlocks{
             ambientSoundVolume = 0.05f;
         }};
 
+        electroStation = new ElectroStation("electro-station"){{
+            requirements(Category.power, with(Items.copper, 120, Items.lead, 160, Items.silicon, 110, Items.titanium, 90, Items.metaglass, 60));
+        }};
+
         shahedFactory = new GenericCrafter("shahed-factory"){{
             requirements(Category.crafting, with(Items.copper, 140, Items.lead, 120, Items.silicon, 100, Items.titanium, 80, Items.metaglass, 50));
             size = 3;
@@ -105,5 +115,47 @@ public final class SBlocks{
         }};
 
         launcher = new SahedLauncher("launcher");
+
+        droneFactory = new GenericCrafter("drone-factory"){{
+            requirements(Category.crafting, with(
+                Items.copper, 170,
+                Items.lead, 140,
+                Items.silicon, 120,
+                Items.titanium, 100,
+                Items.metaglass, 60
+            ));
+            size = 3;
+            hasItems = true;
+            hasPower = true;
+            itemCapacity = 200;
+            craftTime = 10f * 60f;
+            consumePower(3f);
+            consumeItems(with(Items.silicon, 80, Items.titanium, 60, Items.metaglass, 40, SItems.batteryCharged, 1));
+            outputItem = new ItemStack(SItems.droneKit, 1);
+            craftEffect = Fx.producesmoke;
+            updateEffect = Fx.smoke;
+            ambientSound = Sounds.loopMachine;
+            ambientSoundVolume = 0.05f;
+        }};
+
+        cargoStation = new CargoStation("cargo-station", false){{
+            requirements(Category.distribution, with(
+                Items.copper, 160,
+                Items.lead, 140,
+                Items.silicon, 120,
+                Items.titanium, 100,
+                Items.metaglass, 60
+            ));
+        }};
+
+        liquidStation = new CargoStation("liquid-station", true){{
+            requirements(Category.distribution, with(
+                Items.copper, 150,
+                Items.lead, 130,
+                Items.silicon, 120,
+                Items.titanium, 100,
+                Items.metaglass, 70
+            ));
+        }};
     }
 }

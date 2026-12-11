@@ -5,6 +5,7 @@ import arc.util.Log;
 import mindustry.content.TechTree;
 import mindustry.content.TechTree.TechNode;
 import mindustry.game.EventType.ContentInitEvent;
+import mindustry.game.Objectives.Produce;
 import mindustry.ctype.UnlockableContent;
 import mindustry.type.ItemStack;
 import mindustry.world.Block;
@@ -58,6 +59,7 @@ public final class EclipseTree{
             with(mindustry.content.Items.titanium, 250, mindustry.content.Items.lead, 600, mindustry.content.Items.silicon, 300)
         );
         node(charger, SItems.batteryCharged, with());
+        node(charger, SBlocks.electroStation, with(mindustry.content.Items.titanium, 300, mindustry.content.Items.lead, 700, mindustry.content.Items.silicon, 350, mindustry.content.Items.metaglass, 200));
 
         //the Shahed branch is mid-game content: keep it on the vanilla air factory
         //instead of ECLIPSE's late control-unit chain, so it is not locked behind end-game electronics
@@ -83,6 +85,33 @@ public final class EclipseTree{
             with(mindustry.content.Items.copper, 150, mindustry.content.Items.lead, 130, mindustry.content.Items.silicon, 100, mindustry.content.Items.titanium, 90, mindustry.content.Items.metaglass, 60)
         );
         node(launcher, SUnitTypes.drone, with(mindustry.content.Items.silicon, 50, mindustry.content.Items.titanium, 40));
+
+        //cargo line: the factory follows the Shahed branch. The stations are
+        //shown next to the titanium conveyor / pulse conduit, but their research
+        //is deliberately huge and stays locked until the first cargo drone kit
+        //has actually been produced - the stations are what launch the drone.
+        TechNode droneFactory = node(
+            shahedFactory,
+            SBlocks.droneFactory,
+            with(mindustry.content.Items.titanium, 700, mindustry.content.Items.lead, 1100, mindustry.content.Items.silicon, 550, mindustry.content.Items.metaglass, 220)
+        );
+        node(droneFactory, SItems.droneKit, with(mindustry.content.Items.silicon, 100, mindustry.content.Items.titanium, 80));
+
+        TechNode cargoStation = attach(
+            null,
+            "titanium-conveyor",
+            SBlocks.cargoStation,
+            with(mindustry.content.Items.titanium, 1800, mindustry.content.Items.lead, 3000, mindustry.content.Items.silicon, 1200, mindustry.content.Items.metaglass, 500)
+        );
+        cargoStation.objectives.add(new Produce(SItems.droneKit));
+
+        TechNode liquidStation = attach(
+            null,
+            "pulse-conduit",
+            SBlocks.liquidStation,
+            with(mindustry.content.Items.titanium, 1800, mindustry.content.Items.lead, 3000, mindustry.content.Items.silicon, 1200, mindustry.content.Items.metaglass, 700)
+        );
+        liquidStation.objectives.add(new Produce(SItems.droneKit));
 
         Log.info("more-drones: tech tree attached (@)", eclipse ? "ECLIPSE" : "vanilla");
     }

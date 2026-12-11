@@ -93,7 +93,7 @@ public class SahedLauncher extends Block{
         ));
     }
 
-    public class SahedLauncherBuild extends Building{
+    public class SahedLauncherBuild extends Building implements RouteMap.RouteHost{
         public Seq<Vec2> route = new Seq<>();
         public boolean confirmed;
         public float cooldown;
@@ -116,6 +116,16 @@ public class SahedLauncher extends Block{
             }
 
             if(launchAnim > 0f){
+                // A normal launch() always sets pending state before the next tick; if it is missing,
+                // the save was taken mid-animation (pending fields are transient) and the payload is already consumed.
+                if(!net.client() && pendingPlayer == null && !pendingAuto && pendingRoute.isEmpty()){
+                    refundPayload();
+                    launchAnim = 0f;
+                    cooldown = 0f;
+                    syncNow();
+                    return;
+                }
+
                 float progress = 1f - launchAnim / launchDuration;
                 float dist = progress * size * tilesize / 2f;
                 if(!headless && Mathf.chanceDelta(0.35f)){
@@ -153,7 +163,7 @@ public class SahedLauncher extends Block{
             if(items.get(SItems.payload) <= 0 || cooldown > 0f || launchAnim > 0f) return;
             if(frontBlocked()) return;
             if(auto && (!confirmed || route.isEmpty())) return;
-            if(!auto && player == null) return;
+            if(!auto && (player == null || !state.rules.possessionAllowed)) return;
 
             items.remove(SItems.payload, 1);
             cooldown = cooldownTime;
@@ -178,8 +188,11 @@ public class SahedLauncher extends Block{
                     //server-side Player.unit() only changes the local controller; the packet tells the owning client to possess too
                     Call.unitControl(pendingPlayer, unit);
                 }else{
-                    //no valid recipient: do not leave a free-roaming drone behind
+                    //no valid recipient: do not leave a free-roaming drone behind or waste the payload
                     unit.kill();
+                    refundPayload();
+                    cooldown = 0f;
+                    syncNow();
                 }
                 pendingAuto = false;
                 pendingPlayer = null;
@@ -188,6 +201,13 @@ public class SahedLauncher extends Block{
 
             if(!headless) Fx.spawn.at(sx, sy);
             if(net.server()) Call.effect(Fx.spawn, sx, sy, angle, Color.white);
+        }
+
+        /** Return the consumed payload if the launcher has room for it again. */
+        void refundPayload(){
+            if(items.get(SItems.payload) <= 0 && items.total() < itemCapacity){
+                items.add(SItems.payload, 1);
+            }
         }
 
         @Override
@@ -313,7 +333,13 @@ public class SahedLauncher extends Block{
         public void read(Reads read, byte revision){
             super.read(read, revision);
             cooldown = read.f();
+            if(!Float.isFinite(cooldown) || cooldown < 0f) cooldown = 0f;
             launchAnim = read.f();
+            if(!Float.isFinite(launchAnim) || launchAnim < 0f){
+                launchAnim = 0f;
+            }else{
+                launchAnim = Math.min(launchAnim, launchDuration);
+            }
             confirmed = read.bool();
             int length = Mathf.clamp((int)read.s(), 0, maxRoutePoints);
             route.clear();
@@ -321,6 +347,41 @@ public class SahedLauncher extends Block{
                 float px = read.f(), py = read.f();
                 if(Float.isFinite(px) && Float.isFinite(py)) route.add(new Vec2(px, py));
             }
+        }
+
+        // RouteMap wiring: the launcher confirms its route before it can fire
+
+        @Override
+        public Seq<Vec2> route(){
+            return route;
+        }
+
+        @Override
+        public void routeChanged(Vec2[] points){
+            configure(points);
+            confirmed = false;
+        }
+
+        @Override
+        public void confirmRoute(){
+            if(route.isEmpty()) return;
+            configure("confirm");
+            confirmed = true;
+        }
+
+        @Override
+        public boolean canConfirm(){
+            return true;
+        }
+
+        @Override
+        public float hostX(){
+            return x;
+        }
+
+        @Override
+        public float hostY(){
+            return y;
         }
     }
 }

@@ -13,13 +13,14 @@ import arc.scene.Element;
 import arc.scene.event.InputEvent;
 import arc.scene.event.InputListener;
 import arc.scene.event.Touchable;
+import arc.struct.Seq;
+import mindustry.graphics.Drawf;
 import mindustry.graphics.Pal;
-import sahed.blocks.SahedLauncher.SahedLauncherBuild;
 
 import static mindustry.Vars.*;
 
 /**
- * Full-sector minimap used inside the launcher configuration.
+ * Full-sector minimap used inside a block configuration.
  * Tap adds a route point; drag pans, pinch or the +/- buttons zoom
  * (the mouse wheel is left to the camera).
  */
@@ -27,7 +28,48 @@ public class RouteMap extends Element{
     public static final int maxPoints = 8;
     private static final float maxZoom = 8f;
 
-    private final SahedLauncherBuild build;
+    /** Any block that keeps a route in world coordinates and can save it. */
+    public interface RouteHost{
+        Seq<Vec2> route();
+
+        void routeChanged(Vec2[] points);
+
+        /** Optional: blocks that need an explicit confirmation override this. */
+        default void confirmRoute(){}
+
+        default boolean canConfirm(){
+            return false;
+        }
+
+        float hostX();
+
+        float hostY();
+
+        /** Points to draw when showing the path; defaults to the editable route. */
+        default Seq<Vec2> previewRoute(){
+            return route();
+        }
+
+        /** World position of the linked destination, or NaN when there is none. */
+        default float destX(){
+            return Float.NaN;
+        }
+
+        default float destY(){
+            return Float.NaN;
+        }
+
+        /** World position of a drone that is currently flying, or NaN when it is parked. */
+        default float droneX(){
+            return Float.NaN;
+        }
+
+        default float droneY(){
+            return Float.NaN;
+        }
+    }
+
+    private final RouteHost host;
     private final TextureRegion view = new TextureRegion();
     private final Vec2[] touches = {new Vec2(), new Vec2()};
     private final boolean[] touched = new boolean[2];
@@ -36,8 +78,8 @@ public class RouteMap extends Element{
     private float zoom = 1f, x0 = 0f, y0 = 0f;
     private float pinchDist, downX, downY;
 
-    public RouteMap(SahedLauncherBuild build){
-        this.build = build;
+    public RouteMap(RouteHost host){
+        this.host = host;
         touchable = Touchable.enabled;
 
         addListener(new InputListener(){
@@ -116,40 +158,38 @@ public class RouteMap extends Element{
     }
 
     public void addPoint(float localX, float localY){
-        if(world == null || build.route.size >= maxPoints || width <= 0f || height <= 0f) return;
+        if(world == null || host.route().size >= maxPoints || width <= 0f || height <= 0f) return;
 
         float vw = 1f / zoom, vh = 1f / zoom;
         float nx = Mathf.clamp(x0 + localX / width * vw, 0f, 1f);
         float ny = Mathf.clamp(y0 + localY / height * vh, 0f, 1f);
 
-        build.route.add(new Vec2(nx * world.unitWidth(), ny * world.unitHeight()));
+        host.route().add(new Vec2(nx * world.unitWidth(), ny * world.unitHeight()));
         push();
     }
 
     public void undo(){
-        if(build.route.size > 0) build.route.remove(build.route.size - 1);
+        if(host.route().size > 0) host.route().remove(host.route().size - 1);
         push();
     }
 
     public void clear(){
-        build.route.clear();
+        host.route().clear();
         push();
     }
 
     public void confirm(){
-        if(build.route.isEmpty()) return;
+        if(host.route().isEmpty() || !host.canConfirm()) return;
         push();
-        build.configure("confirm");
-        build.confirmed = true;
+        host.confirmRoute();
     }
 
     private void push(){
-        Vec2[] points = new Vec2[build.route.size];
+        Vec2[] points = new Vec2[host.route().size];
         for(int i = 0; i < points.length; i++){
-            points[i] = new Vec2(build.route.get(i));
+            points[i] = new Vec2(host.route().get(i));
         }
-        build.configure(points);
-        build.confirmed = false;
+        host.routeChanged(points);
     }
 
     @Override
@@ -174,33 +214,70 @@ public class RouteMap extends Element{
         }
 
         if(world != null){
-            float w = world.unitWidth(), h = world.unitHeight();
             float vw = 1f / zoom, vh = 1f / zoom;
+            float hx = host.hostX(), hy = host.hostY();
+            Seq<Vec2> points = host.previewRoute();
 
-            //launcher position
+            //the pair reads as one chain: station, waypoint, waypoint, station
+            float px = mapX(hx, vw), py = mapY(hy, vh);
+            Lines.stroke(2f, Pal.accent);
+            for(Vec2 v : points){
+                float mx = mapX(v.x, vw), my = mapY(v.y, vh);
+                Lines.line(px, py, mx, my);
+                px = mx;
+                py = my;
+            }
+
+            //destination: a straight dashed link is enough when no waypoints are set
+            float dx = host.destX(), dy = host.destY();
+            boolean hasDest = !Float.isNaN(dx) && !Float.isNaN(dy);
+            if(hasDest){
+                float ex = mapX(dx, vw), ey = mapY(dy, vh);
+                if(points.isEmpty()){
+                    Drawf.dashLine(Pal.accent, px, py, ex, ey);
+                }else{
+                    Lines.line(px, py, ex, ey);
+                }
+            }
+
+            //markers are drawn on top of the path so they stay readable
             Lines.stroke(2f, Pal.place);
-            Lines.square(
-                x + ((build.x / w - x0) / vw) * width,
-                y + ((build.y / h - y0) / vh) * height,
-                6f, 45f
-            );
+            Lines.square(mapX(hx, vw), mapY(hy, vh), 6f, 45f);
 
-            float px = 0f, py = 0f;
-            for(int i = 0; i < build.route.size; i++){
-                Vec2 v = build.route.get(i);
-                float sx = x + ((v.x / w - x0) / vw) * width;
-                float sy = y + ((v.y / h - y0) / vh) * height;
+            for(int i = 0; i < points.size; i++){
+                float mx = mapX(points.get(i).x, vw), my = mapY(points.get(i).y, vh);
+                Lines.stroke(2f, i == points.size - 1 ? Pal.remove : Pal.accent);
+                Lines.circle(mx, my, 4f);
+            }
 
-                Lines.stroke(2f, i == build.route.size - 1 ? Pal.remove : Pal.accent);
-                if(i > 0) Lines.line(px, py, sx, sy);
-                Lines.circle(sx, sy, 4f);
+            if(hasDest){
+                float ex = mapX(dx, vw), ey = mapY(dy, vh);
+                Lines.stroke(2f, Pal.accent);
+                Lines.square(ex, ey, 7f, 45f);
+                Lines.stroke(1.3f, Pal.accent);
+                Lines.circle(ex, ey, 12f);
+                Fill.circle(ex, ey, 2.4f);
+            }
 
-                px = sx;
-                py = sy;
+            //live drone marker, so the map shows where the cargo actually is
+            float ux = host.droneX(), uy = host.droneY();
+            if(!Float.isNaN(ux) && !Float.isNaN(uy)){
+                float mx = mapX(ux, vw), my = mapY(uy, vh);
+                Lines.stroke(1.6f, Color.white);
+                Lines.circle(mx, my, 5.5f);
+                Fill.circle(mx, my, 2.2f);
             }
         }
 
         Draw.reset();
         if(!headless) clipEnd();
+    }
+
+    private float mapX(float wx, float viewW){
+        return x + ((wx / world.unitWidth() - x0) / viewW) * width;
+    }
+
+    private float mapY(float wy, float viewH){
+        return y + ((wy / world.unitHeight() - y0) / viewH) * height;
     }
 }

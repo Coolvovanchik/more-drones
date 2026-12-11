@@ -1,6 +1,6 @@
-# Balance plan (0.3.0)
+# Balance (0.4.0)
 
-This file records the intended numbers for the More Drones production chain. Source is not changed until the code audit is finished.
+This file records the numbers shipped in the More Drones production chain.
 
 ## Power model
 
@@ -96,8 +96,32 @@ Research costs (items):
 | Warhead factory | 130 copper, 110 lead, 90 silicon, 80 titanium, 60 metaglass |
 | Launcher | 150 copper, 130 lead, 100 silicon, 90 titanium, 60 metaglass |
 | Drone unit | 50 silicon, 40 titanium |
+| Cargo drone factory | 700 titanium, 1100 lead, 550 silicon, 220 metaglass |
+| Cargo drone (item) | 100 silicon, 80 titanium |
+| Cargo station | 1800 titanium, 3000 lead, 1200 silicon, 500 metaglass + produce one cargo drone |
+| Liquid station | 1800 titanium, 3000 lead, 1200 silicon, 700 metaglass + produce one cargo drone |
 
-## 0.3.5 changes (unreleased)
+## 0.4.0 changes
+
+Cargo drone logistics line (capsules were dropped; normal items and liquids are carried):
+
+| Item / block | Numbers |
+|---|---|
+| Cargo drone (item) | 80 silicon, 60 titanium, 40 metaglass, 1 charged battery |
+| Drone factory | 3x3, 10 s craft, 3/tick (180/s), item capacity 200 |
+| Cargo station | 3x3, 3/tick (180/s), 200 items per trip, minimum 40 to launch |
+| Liquid station | 3x3, 3/tick (180/s), 400 liquid per trip, minimum 200 to launch |
+| Cargo drone | 350 HP, hitSize 12, speed 1.9, no weapons, not counted in the unit cap |
+
+- One charged battery powers a full round trip (there and back), swapped only at the sending station; 4 charged and 10 empty slots; 20 s cooldown after the drone parks; one drone per linked pair.
+- While parked the drone is a folded kit on its pad (the station draws it); it becomes a unit only in flight, so it never circles the station. The receiving station dumps the delivered cargo to adjacent blocks.
+- The receiver must have room for the whole cargo, otherwise the drone stays home; the battery, cargo and current leg survive save/load.
+- Death blast uses the pre-0.3.4 Shahed numbers: explosiveness 198, radius 8, no fire scatter.
+- Item slots per station: 1 drone + 4 charged + 10 empty + 200 cargo = 215 item capacity; the liquid station has 15 item slots and 400 liquid.
+- Build costs: cargo station 160/140/120/100/60, liquid station 150/130/120/100/70, drone factory 170/140/120/100/60 (copper/lead/silicon/titanium/metaglass).
+- Research: the drone factory is a child of our **Shahed factory**; the drone kit is its child. The cargo station is attached to the vanilla **titanium conveyor** and the liquid station to the vanilla **pulse conduit**, with a deliberately huge price tag (1800 titanium / 3000 lead / 1200 silicon); both also require the first produced cargo drone kit before they can be researched. Research costs: factory 700 titanium / 1100 lead / 550 silicon / 220 metaglass, kit 100 silicon / 80 titanium, cargo station 1800 titanium / 3000 lead / 1200 silicon / 500 metaglass, liquid station 1800 titanium / 3000 lead / 1200 silicon / 700 metaglass.
+
+## 0.3.5 changes
 
 - Warhead factory is researched after the vanilla **pyratite mixer**, not after the Shahed factory: the warhead is a pyratite recipe, so it opens with pyratite production.
 - Warhead item explosiveness raised to 10 (payload stays 12), and its description now warns that it detonates with its container.
@@ -122,4 +146,4 @@ Research costs (items):
 
 ## Rollout
 
-Apply together with the audit fixes, rebuild with `classes.dex`, bump to 0.3.0, publish release `More Drones v0.3.0 [v160]` with `MoreDrones.jar`.
+Published as release `More Drones v0.4.0 [v160]` with `MoreDrones.jar`, built with `classes.dex`.

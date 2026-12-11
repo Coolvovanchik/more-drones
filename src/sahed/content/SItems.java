@@ -9,6 +9,7 @@ public final class SItems {
     public static Item batteryCharged;
     public static Item payload;
     public static Item warhead;
+    public static Item droneKit;
 
     private SItems(){}
 
@@ -37,5 +38,20 @@ public final class SItems {
             explosiveness = 10f;
             flammability = 0.2f;
         }};
+
+        droneKit = new Item("drone-kit", Color.valueOf("9aa4b2")){
+            {
+                cost = 1.2f;
+            }
+
+            @Override
+            public void loadIcon(){
+                //the kit is drawn with the drone sprite, which is already packed at this point
+                var region = SUnitTypes.cargoDrone == null
+                    ? null
+                    : arc.Core.atlas.find(SUnitTypes.cargoDrone.name);
+                fullIcon = uiIcon = region != null && region.found() ? region : arc.Core.atlas.find(name);
+            }
+        };
     }
 }
